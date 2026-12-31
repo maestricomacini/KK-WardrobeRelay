@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net35</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <AssemblyName>KK_WardrobeRelay</AssemblyName>
+    <Version>0.1.0</Version>
+    <DebugType>none</DebugType>
+    <Deterministic>true</Deterministic>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GameDir Condition="'$(GameDir)' == ''">$(KK_GAME_DIR)</GameDir>
+    <Managed>$(GameDir)/Koikatu_Data/Managed</Managed>
+  </PropertyGroup>
+  <Target Name="CheckGame" BeforeTargets="ResolveReferences" Condition="!Exists('$(Managed)/Assembly-CSharp.dll') Or !Exists('$(GameDir)/BepInEx/plugins/KKAPI.dll')">
+    <Error Text="Set KK_GAME_DIR to the Koikatu root with BepInEx and KKAPI installed." />
+  </Target>
+  <ItemGroup>
+    <Compile Include="src/*.cs" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net35" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="BepInEx" HintPath="$(GameDir)/BepInEx/core/BepInEx.dll" Private="false" />
+    <Reference Include="KKAPI" HintPath="$(GameDir)/BepInEx/plugins/KKAPI.dll" Private="false" />
+    <Reference Include="Assembly-CSharp" HintPath="$(Managed)/Assembly-CSharp.dll" Private="false" />
+    <Reference Include="UnityEngine" HintPath="$(Managed)/UnityEngine.dll" Private="false" />
+    <Reference Include="UnityEngine.UI" HintPath="$(Managed)/UnityEngine.UI.dll" Private="false" />
+    <Reference Include="TextMeshPro" HintPath="$(Managed)/TextMeshPro-1.0.55.56.0b12.dll" Private="false" />
+  </ItemGroup>
+</Project>

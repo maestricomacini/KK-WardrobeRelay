@@ -1,0 +1,13 @@
+bin/
+obj/
+dist/
+*.user
+*.dll
+*.pdb
+*.zip
+*.log
+*.cfg
+*.png
+*.zipmod
+.vs/
+.idea/

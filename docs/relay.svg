@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="290" viewBox="0 0 1060 290" role="img" aria-labelledby="title">
+  <title id="title">Wardrobe Relay — seven outfit slots, one panel. Left Shift + F8.</title>
+  <rect width="1060" height="290" rx="16" fill="#101829"/>
+  <g font-family="Segoe UI,Helvetica,Arial,sans-serif" fill="#eef5ff">
+    <g fill="none" stroke="#65efdb" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M56 67a10 10 0 1 1 16 8l-6 4v6L33 104h66L66 85"/>
+      <path d="M92 46v14m-7-7h14" stroke-width="3"/>
+    </g>
+    <text x="120" y="88" font-size="17" letter-spacing="4" fill="#98bcd9">KOIKATU  /  BEPINEX 5</text>
+    <text x="39" y="166" font-size="54" font-weight="700">Wardrobe Relay</text>
+    <text x="42" y="210" font-size="22" fill="#b3cce7">Seven outfit slots. One panel.</text>
+    <g transform="translate(547 24)">
+      <rect width="480" height="242" rx="10" fill="#1a2840"/>
+      <text x="22" y="37" font-size="17" font-weight="600">OUTFITS</text>
+      <text x="456" y="37" font-size="17" text-anchor="end" fill="#65efdb">Left Shift + F8</text>
+      <path d="M22 60h102v48H22zm112 0h102v48H134zm112 0h102v48H246zm112 0h102v48H358zM22 118h102v48H22zm112 0h102v48H134zm112 0h102v48H246z" fill="#2a384f"/>
+      <rect x="134" y="60" width="102" height="48" fill="#1d5e80"/><rect x="134" y="60" width="4" height="48" fill="#65efdb"/>
+      <g font-size="20" text-anchor="middle">
+        <text x="73" y="91">01</text><text x="185" y="91">02</text><text x="297" y="91">03</text><text x="409" y="91">04</text>
+        <text x="73" y="149">05</text><text x="185" y="149">06</text><text x="297" y="149">07</text>
+      </g>
+      <circle cx="32" cy="207" r="6" fill="#65efdb"/><text x="52" y="213" font-size="17" fill="#b3cce7">Layers   /   Accessories   /   Restore</text>
+    </g>
+  </g>
+</svg>
