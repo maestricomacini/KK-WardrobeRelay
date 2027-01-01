@@ -8,10 +8,10 @@ using UnityEngine;
 
 namespace WardrobeRelay
 {
-    [BepInPlugin("io.github.maestricomacini.wardroberelay", "Wardrobe Relay", "0.1.0")]
+    [BepInPlugin("io.github.maestricomacini.wardroberelay", "Wardrobe Relay", "0.2.0")]
     [BepInDependency("marco.kkapi")]
     [BepInProcess("Koikatu")]
-    public sealed class Plugin : BaseUnityPlugin
+    public sealed partial class Plugin : BaseUnityPlugin
     {
         private ConfigEntry<KeyboardShortcut> _hotkey;
         private ConfigEntry<bool> _chinese, _launcher;
@@ -49,6 +49,9 @@ namespace WardrobeRelay
 
         private void OnLoad(object sender, EventArgs e)
         {
+            EndEdit();
+            _profile = null;
+            _assets.Clear();
             _pending = null;
             _marks.Clear();
             _nextRefresh = 0;
@@ -66,6 +69,7 @@ namespace WardrobeRelay
         {
             _open = !_open;
             _pending = null;
+            EndEdit();
             if (!_open) return;
             _notice = "";
             _nextRefresh = 0;
@@ -102,6 +106,8 @@ namespace WardrobeRelay
             bool changed = next.Mode != _targets.Mode || !ReferenceEquals(next.Owner, _targets.Owner);
             if (changed)
             {
+                EndEdit();
+                _assets.Clear();
                 _marks.Clear();
                 _selected = null;
                 _notice = "";
@@ -112,6 +118,7 @@ namespace WardrobeRelay
             if (changed || _selected == null || (ReferenceEquals(old, null) && _selected != null && _targets.People.Count == 0))
                 _picking = _selected == null;
             _targets = next;
+            LoadNames(_selected);
             foreach (var key in new List<ChaControl>(_marks.Keys))
                 if (key == null || !next.People.Contains(key) || !_marks[key].Matches(key)) _marks.Remove(key);
         }
@@ -239,9 +246,15 @@ namespace WardrobeRelay
             var c = _selected;
             var list = _targets.People;
             if (!Targets.Ready(c)) _picking = true;
+            if (_editing >= 0)
+            {
+                if (!_picking && c == _editor && _editing == c.fileStatus.coordinateType) DrawEditor(c, w);
+                else EndEdit();
+                return;
+            }
             string target = _picking ? T("选择角色", "Select character") : NameOf(c);
             string counter = _picking ? list.Count.ToString() : (list.IndexOf(c) + 1) + " / " + list.Count;
-            if (Button(new Rect(14, 45, w, 33), counter + "     " + target + "    +", true, true))
+            if (Button(new Rect(14, 45, _picking ? w : w - 82, 33), counter + "     " + target + "    +", true, true))
             {
                 _picking = !_picking || !Targets.Ready(c);
                 _scroll = Vector2.zero;
@@ -257,13 +270,14 @@ namespace WardrobeRelay
                     if (Targets.Ready(person) && Button(new Rect(0, i * 36, w - 22, 32),
                         (i + 1) + "   " + NameOf(person) + "    ·    #" + (person.fileStatus.coordinateType + 1), person == c, true))
                     {
-                        _selected = person; _picking = false; _notice = ""; _scroll = Vector2.zero;
+                        _selected = person; LoadNames(person); _picking = false; _notice = ""; _scroll = Vector2.zero;
                     }
                 }
                 GUI.EndScrollView();
                 return;
             }
             GUI.enabled = Time.unscaledTime >= _cooldown;
+            if (Button(new Rect(w - 62, 45, 76, 33), T("命名", "Names"))) BeginEdit(c);
             var pos = new Rect(14, 85, w, _window.height - 144);
             int options = 0;
             for (int i = 0; i < 4; i++) if (Wardrobe.HasOption(c, i / 2, i % 2)) ++options;
@@ -271,25 +285,32 @@ namespace WardrobeRelay
             int slots = 0;
             for (int i = 0; i < count; i++) if (c.infoAccessory[i] != null) ++slots;
             w -= 22;
-            _scroll = GUI.BeginScrollView(pos, _scroll, new Rect(0, 0, w, 208 + (options + slots) * 34));
-            GUI.Label(new Rect(0, 0, w, 24), T("套装   /   当前 #", "OUTFITS   /   current #") + (c.fileStatus.coordinateType + 1), _caption);
-            string[] labels = _chinese.Value ? Zh : En;
+            int pieces = 0;
+            for (int i = 1; i < c.infoClothes.Length && i < PartsEn.Length; i++)
+                if (c.infoClothes[i] != null && _names.Get(GarmentKey(c, i)) != "") pieces++;
+            _scroll = GUI.BeginScrollView(pos, _scroll, new Rect(0, 0, w, 208 + (options + slots) * 34 + pieces * 24));
+            int current = c.fileStatus.coordinateType;
+            string name = current < Wardrobe.Count(c) ? SlotName(current) : "";
+            GUI.Label(new Rect(0, 0, w, 24), T("套装   /   当前 #", "OUTFITS   /   current #") + (current + 1) + "    " + name, _caption);
             float cell = (w + 4) / 4;
             for (int j = 0; j < Wardrobe.Count(c); j++)
             {
                 int slot = j;
                 bool active = slot == c.fileStatus.coordinateType;
-                if (Button(new Rect(slot % 4 * cell, 27 + slot / 4 * 35, cell - 4, 31), labels[slot], active) && !active)
+                string label = (slot + 1) + " " + SlotName(slot);
+                if (Button(new Rect(slot % 4 * cell, 27 + slot / 4 * 35, cell - 4, 31), Fit(label, cell - 8), active) && !active)
                     Act(c, () => { _scroll = Vector2.zero; return Wardrobe.Switch(c, _targets.Mode, slot); });
             }
-            GUI.Label(new Rect(0, 102, w, 23), T("上衣   /   可选部件随服装变化", "TOP   /   options depend on the item"), _caption);
+            string top = c.infoClothes[0] == null ? "" : _names.Get(GarmentKey(c, 0), c.infoClothes[0].Name);
+            GUI.Label(new Rect(0, 102, w, 23), Garment(0) + "   /   " + top, _caption);
             for (byte j = 0; j < 2; j++)
             {
                 byte state = j;
                 bool enabled = GUI.enabled;
                 GUI.enabled = enabled && c.IsClothes(0) && c.IsClothesStateType(0, state);
+                string label = c.infoClothes[0] == null ? StateLabel(j) : _names.Get(VariantKey(c, j), StateLabel(j));
                 if (Button(new Rect(j * cell * 2, 128, cell * 2 - 4, 30),
-                    j == 0 ? T("常规", "Normal") : T("变体  /  Shift", "Alternate / Shift"), c.fileStatus.clothesState[0] == j))
+                    Fit(label, cell * 2 - 8), c.fileStatus.clothesState[0] == j))
                     Act(c, () => Wardrobe.Top(c, state));
                 GUI.enabled = enabled;
             }
@@ -299,10 +320,18 @@ namespace WardrobeRelay
                 int kind = i / 2, opt = i % 2;
                 if (!Wardrobe.HasOption(c, kind, opt)) continue;
                 bool on = !c.nowCoordinate.clothes.parts[kind].hideOpt[opt];
-                string label = (kind == 0 ? T("上衣部件 ", "Top option ") : T("下装部件 ", "Bottom option ")) + (opt + 1);
+                string label = _names.Get(OptionKey(c, kind, opt), OptionLabel(kind, opt));
                 if (Button(new Rect(0, y, w, 30), Prefix(on) + label, on, true))
                     Act(c, () => Wardrobe.Option(c, kind, opt, !on));
                 y += 34;
+            }
+            for (int i = 1; i < c.infoClothes.Length && i < PartsEn.Length; i++)
+            {
+                if (c.infoClothes[i] == null) continue;
+                string alias = _names.Get(GarmentKey(c, i));
+                if (alias == "") continue;
+                GUI.Label(new Rect(0, y, w, 24), Garment(i) + "   /   " + alias, _caption);
+                y += 24;
             }
             GUI.Label(new Rect(0, y, w, 24), T("配饰", "ACCESSORIES") + "   /   " + slots, _caption);
             y += 27;
@@ -312,7 +341,7 @@ namespace WardrobeRelay
                 var info = c.infoAccessory[slot];
                 if (info == null) continue;
                 bool on = c.fileStatus.showAccessory[slot];
-                if (Button(new Rect(0, y, w, 30), Prefix(on) + (slot + 1) + "   " + Choices.Label(info.Name), on, true))
+                if (Button(new Rect(0, y, w, 30), Prefix(on) + (slot + 1) + "   " + Choices.Label(_names.Get(AccessoryKey(c, slot), info.Name)), on, true))
                     Act(c, () => Wardrobe.Accessory(c, slot, !on));
                 y += 34;
             }
@@ -328,7 +357,20 @@ namespace WardrobeRelay
         }
 
         private string Prefix(bool on) => on ? T("开    ", "ON    ") : T("关    ", "OFF   ");
-        private static readonly string[] Zh = { "1 校服一", "2 校服二", "3 运动", "4 泳装", "5 社团", "6 私服", "7 睡衣" };
-        private static readonly string[] En = { "1 School", "2 After", "3 Gym", "4 Swim", "5 Club", "6 Casual", "7 Sleep" };
+        private string Fit(string label, float width)
+        {
+            var content = new GUIContent(label);
+            int length = label.Length;
+            while (length > 1 && _button.CalcSize(content).x > width)
+            {
+                --length;
+                if (char.IsHighSurrogate(label[length - 1])) --length;
+                content.text = label.Substring(0, length) + "…";
+            }
+            return content.text;
+        }
+
+        private static readonly string[] Zh = { "校服一", "校服二", "运动", "泳装", "社团", "私服", "睡衣" };
+        private static readonly string[] En = { "School", "After", "Gym", "Swim", "Club", "Casual", "Sleep" };
     }
 }

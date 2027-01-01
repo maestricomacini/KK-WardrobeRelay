@@ -22,6 +22,7 @@ namespace WardrobeRelay
             c.fileStatus.coordinateType >= 0 && c.fileStatus.coordinateType < c.chaFile.coordinate.Length &&
             c.chaFile.coordinate[c.fileStatus.coordinateType] != null && c.nowCoordinate.clothes?.parts?.Length >= 2 &&
             c.fileStatus.clothesState?.Length > 0 && c.fileStatus.showAccessory != null && c.infoAccessory != null &&
+            c.infoClothes?.Length >= 2 && c.fileFace?.shapeValueFace != null &&
             c.loadEnd && c.GetActiveTop();
 
         private void Add(ChaControl c)

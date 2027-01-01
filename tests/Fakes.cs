@@ -104,6 +104,9 @@ class ChaControl : UnityEngine.Object
     public bool visibleAll = true, loadEnd = true, BackChanged;
     public ChaFileControl chaFile = new ChaFileControl();
     public ChaControl fileStatus => this;
+    public ChaControl fileFace => this;
+    public float[] shapeValueFace = { .25f };
+    public object[] infoClothes = { new object(), new object() };
     public ChaFileCoordinate nowCoordinate = new ChaFileCoordinate();
     public Part[] cusClothesCmp => nowCoordinate.parts;
     public byte[] clothesState = new byte[9];

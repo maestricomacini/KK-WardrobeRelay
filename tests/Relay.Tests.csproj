@@ -5,6 +5,6 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../src/Choices.cs;../src/Targets.cs;../src/Wardrobe.cs" />
+    <Compile Include="../src/Choices.cs;../src/Targets.cs;../src/Wardrobe.cs;../src/Names.cs" />
   </ItemGroup>
 </Project>

@@ -3,7 +3,7 @@
     <TargetFramework>net35</TargetFramework>
     <LangVersion>7.3</LangVersion>
     <AssemblyName>KK_WardrobeRelay</AssemblyName>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <DebugType>none</DebugType>
     <Deterministic>true</Deterministic>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>

@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using KKAPI.MainGame;
 using KKAPI.Maker;
 using WardrobeRelay;
@@ -74,6 +75,38 @@ static class Program
         GameAPI.GameBeingSaved = true;
         Check(Targets.Busy, "saving guard");
         Check(Choices.Label(" \n A\tB\r ") == "A B" && Choices.Label("abcdef", 4) == "abc…", "single-line labels");
+        TestNames();
         Console.WriteLine($"{passed} checks passed");
+    }
+
+    static void TestNames()
+    {
+        var folder = Directory.CreateTempSubdirectory("relay-");
+        try
+        {
+            var profile = Names.Profile("同名/../", 1, new[] { .25f });
+            var other = Names.Profile("同名/../", 1, new[] { .33f });
+            Check(profile != other && profile.Length == 64 && !profile.Contains('/'), "same names with distinct faces use safe, separate paths");
+            Check(profile == Names.Profile("同名/../", 1, new[] { .2500001f }), "minor float noise ignored");
+            var names = new Names(folder.FullName, profile);
+            var asset = Names.Asset("coats", "jacket");
+            var key = Names.Item(1, "part0-0", asset);
+            names.Set("outfit.2", "  夜空 = 二号  ");
+            names.Set(key, "外套\n口袋");
+            Check(folder.GetFiles().Length == 0, "no automatic disk writes");
+            names.Save();
+            var read = new Names(folder.FullName, profile);
+            Check(read.Get("outfit.2") == "夜空 = 二号" && read.Get(key) == "外套 口袋", "UTF-8 labels survive reload without extra lines");
+            Check(read.Get(Names.Item(0, "part0-0", asset)) == "", "same garment in another outfit unaffected");
+            Check(read.Get(Names.Item(1, "part0-0", Names.Asset("coats", "hoodie"))) == "", "replacing a garment does not inherit an alias");
+            Check(read.Get(Names.Item(1, "acc0", asset)) == "", "separate accessory and garment labels");
+            Check(new Names(folder.FullName, other).Get(key) == "", "second profile untouched");
+            read.Set(key, "  ");
+            read.Save();
+            read = new Names(folder.FullName, profile);
+            Check(read.Get(key, "Default") == "Default" && read.Get("outfit.2") == "夜空 = 二号", "blank resets only that field on replacement");
+            Check(Names.Clean(new string('z', Names.Limit - 1) + "🌕").Length == Names.Limit - 1, "truncate without splitting a surrogate pair");
+        }
+        finally { folder.Delete(true); }
     }
 }

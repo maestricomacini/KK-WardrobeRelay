@@ -38,7 +38,7 @@ namespace WardrobeRelay
         internal static bool HasOption(ChaControl c, int kind, int index)
         {
             if (kind < 0 || kind > 1 || index < 0 || index > 1 || c.cusClothesCmp == null ||
-                c.cusClothesCmp.Length <= kind || c.cusClothesCmp[kind] == null) return false;
+                c.cusClothesCmp.Length <= kind || c.cusClothesCmp[kind] == null || c.infoClothes[kind] == null) return false;
             var part = c.cusClothesCmp[kind];
             var objects = index == 0 ? part.objOpt01 : part.objOpt02;
             var flags = c.nowCoordinate.clothes.parts[kind].hideOpt;
